@@ -233,30 +233,67 @@ const UI = {
       return element;
     };
 
-    add("ellipse", { cx: 130, cy: 920, rx: 340, ry: 130, fill: "#79b8d9", opacity: "0.55" });
-    add("ellipse", { cx: 1460, cy: 130, rx: 260, ry: 110, fill: "#8fa8bd", opacity: "0.42" });
-    add("ellipse", { cx: 260, cy: 240, rx: 190, ry: 100, fill: "#a7d18b", opacity: "0.5" });
-    add("ellipse", { cx: 780, cy: 980, rx: 420, ry: 150, fill: "#d9b979", opacity: "0.3" });
-    add("ellipse", { cx: 1330, cy: 620, rx: 280, ry: 130, fill: "#b9d8a8", opacity: "0.38" });
-    add("path", {
-      d: MAP_NODE_POSITIONS.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" "),
+    // 星野背景（确定性伪随机，稳定渲染）
+    for (let i = 0; i < 90; i += 1) {
+      const x = (i * 173) % 1600;
+      const y = ((i * 97) % 1000 + i * 13) % 1000;
+      const r = (i % 3) + 0.8;
+      add("circle", {
+        cx: x,
+        cy: y,
+        r: r.toFixed(1),
+        fill: i % 5 === 0 ? "#79d6ff" : "#dbe8f5",
+        opacity: (0.1 + (i % 6) * 0.03).toFixed(2)
+      });
+    }
+
+    // 大尺度维度星云（低饱和、低透明度）
+    [
+      { cx: 240, cy: 880, rx: 420, ry: 190, fill: "#38e0cf" },
+      { cx: 720, cy: 150, rx: 360, ry: 170, fill: "#79d6ff" },
+      { cx: 1240, cy: 760, rx: 380, ry: 200, fill: "#b48cff" },
+      { cx: 1440, cy: 240, rx: 300, ry: 150, fill: "#ffce63" }
+    ].forEach((nebula) => add("ellipse", Object.assign({ opacity: "0.05" }, nebula)));
+
+    // 法则裂隙裂纹
+    [
+      "M 60 200 C 300 160, 420 300, 640 260 S 900 420, 1120 380",
+      "M 520 940 C 720 820, 860 900, 1080 820 S 1360 860, 1560 760",
+      "M 180 560 C 380 520, 520 640, 760 600 S 1100 720, 1360 660"
+    ].forEach((d) => add("path", {
+      d,
       fill: "none",
-      stroke: "#31515c",
-      "stroke-width": "9",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "stroke-dasharray": "2 18",
-      opacity: "0.72"
+      stroke: "#2c4056",
+      "stroke-width": "1.4",
+      "stroke-dasharray": "3 9",
+      opacity: "0.4"
+    }));
+
+    // 节点轨道环
+    MAP_NODE_POSITIONS.forEach((point) => {
+      add("circle", { cx: point.x, cy: point.y, r: 54, fill: "none", stroke: "#31415c", "stroke-width": "1", opacity: "0.5" });
+      add("circle", { cx: point.x, cy: point.y, r: 62, fill: "none", stroke: "#31415c", "stroke-width": "0.6", opacity: "0.3" });
     });
-    add("path", {
-      d: MAP_NODE_POSITIONS.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" "),
-      fill: "none",
-      stroke: "#f7f2e4",
-      "stroke-width": "3",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      opacity: "0.5"
+
+    // 各章节主题色弱晕染
+    MAP_NODE_POSITIONS.forEach((point, index) => {
+      const chapter = CHAPTERS[index];
+      if (!chapter) return;
+      add("ellipse", {
+        cx: point.x,
+        cy: point.y,
+        rx: 130,
+        ry: 92,
+        fill: chapter.accent,
+        opacity: "0.07"
+      });
     });
+
+    // 主线路径：路基 → 主色 → 流动光点
+    const pathD = MAP_NODE_POSITIONS.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+    add("path", { d: pathD, fill: "none", stroke: "#07090f", "stroke-width": "17", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.9" });
+    add("path", { d: pathD, fill: "none", stroke: "#24344c", "stroke-width": "8", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.9" });
+    add("path", { d: pathD, fill: "none", stroke: "#38e0cf", "stroke-width": "2.6", "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "14 26", opacity: "0.85", class: "map-flow" });
   },
 
   buildMapNode(chapter, index, position, isFinal = false) {
@@ -264,6 +301,7 @@ const UI = {
     article.className = "map-node";
     article.style.left = `${position.x}px`;
     article.style.top = `${position.y}px`;
+    article.style.setProperty("--chapter-accent", isFinal ? FINAL_CHAPTER.accent : chapter.accent);
 
     const underDevelopment = !isFinal && chapter.levels.every((level) => level.placeholder);
     const unlocked = isFinal ? Save.isFinalUnlocked() : Save.isChapterUnlocked(chapter);
@@ -280,6 +318,7 @@ const UI = {
 
     const label = document.createElement("div");
     label.className = "map-node-label";
+    if (underDevelopment) label.classList.add("is-wide");
     label.innerHTML = isFinal
       ? "熵之终章——最终试炼"
       : `${chapter.id}. ${chapter.artName}——${chapter.subject}${underDevelopment ? "<br><b>开发中 · 请我喝咖啡</b>" : ""}`;
@@ -315,6 +354,7 @@ const UI = {
     chapter.levels.forEach((level, index) => {
       const card = document.createElement("article");
       card.className = "level-card";
+      card.style.setProperty("--chapter-accent", chapter.accent);
       card.style.animationDelay = `${Math.min(index, 10) * 34}ms`;
 
       const unlocked = Save.isLevelUnlocked(chapter, level);
@@ -777,7 +817,11 @@ const ownerFeedback = card.querySelector("#btn-owner-feedback");
   },
   updateAccountButton() {
     const button = document.getElementById("btn-account");
-    if (button) {
+    if (!button) return;
+    const label = button.querySelector(".btn-label");
+    if (label) {
+      label.textContent = `账号：${Save.getAccountName()}`;
+    } else {
       button.textContent = `账号：${Save.getAccountName()}`;
     }
   },

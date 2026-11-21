@@ -1959,43 +1959,57 @@ class LevelRuntime {
   drawTopStatus() {
     const ctx = this.ctx;
     const player = this.player;
-    ctx.fillStyle = "rgba(10,14,18,0.66)";
-    ctx.fillRect(0, 0, this.width, 62);
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 15px 'Microsoft YaHei', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`${this.level.name} · ${this.level.role || "关卡"}`, this.width / 2, 20);
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.font = "11px 'Microsoft YaHei', sans-serif";
-    ctx.fillText(`时间 ${Math.floor(this.elapsed)}s · 死亡 ${this.deaths} 次`, this.width / 2, 35);
+    const accent = this.chapter && this.chapter.accent ? this.chapter.accent : "#38e0cf";
 
+    // 顶部仪器状态条（半透明窄条，不遮挡世界主体）
+    ctx.fillStyle = "rgba(8,11,18,0.6)";
+    ctx.fillRect(0, 0, this.width, 44);
+    ctx.fillStyle = "rgba(152,183,214,0.12)";
+    ctx.fillRect(0, 44, this.width, 1);
+
+    // 左：章节色块 + 关卡名 + 计时/死亡
+    ctx.textAlign = "left";
+    ctx.fillStyle = accent;
+    ctx.fillRect(14, 15, 8, 14);
+    ctx.fillStyle = "#e6edf6";
+    ctx.font = "700 15px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(`${this.level.name} · ${this.level.role || "关卡"}`, 30, 27);
+
+    ctx.fillStyle = "rgba(230,237,246,0.62)";
+    ctx.font = "11px 'Cascadia Mono', Consolas, monospace";
+    ctx.fillText(`时间 ${Math.floor(this.elapsed)}s · 死亡 ${this.deaths} 次`, 30, 40);
+
+    // 右：重力读数（等宽字体）
     const currentG = this.currentGravityLabel === "月球" ? 1.63 : this.currentGravityLabel === "火星" ? 3.71 : 9.8;
-    ctx.fillStyle = "#ffd166";
-    ctx.font = "12px 'Microsoft YaHei', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffce63";
+    ctx.font = "12px 'Cascadia Mono', Consolas, monospace";
     ctx.fillText(
-      `当前区域：${this.currentGravityLabel} · g≈${currentG} N/kg · 质量 50kg · 量量 ${(50 * currentG).toFixed(1)}N`,
-      this.width / 2,
-      52
+      `区域 ${this.currentGravityLabel} · g≈${currentG} N/kg · 质量 50kg · 物体所受重力 ${(50 * currentG).toFixed(1)}N`,
+      this.width - 16,
+      27
     );
 
+    // 中央状态消息（浮于世界之上）
     if (this.completed) {
-      ctx.fillStyle = "#ffd166";
-      ctx.font = "800 22px 'Microsoft YaHei', sans-serif";
-      ctx.fillText("法则核心已稳定", this.width / 2, 66);
-    }
-
-    if (this.dying) {
-      ctx.fillStyle = "#ff5f6d";
-      ctx.font = "800 18px 'Microsoft YaHei', sans-serif";
-      ctx.fillText("量新锚定中...", this.width / 2, 66);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#6fd98a";
+      ctx.font = "800 24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("法则核心已稳定", this.width / 2, 96);
+    } else if (this.dying) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ff6b57";
+      ctx.font = "800 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("量新锚定中...", this.width / 2, 96);
     }
 
     if (Input.isDown("F3")) {
       ctx.textAlign = "left";
-      ctx.fillStyle = "#ffd166";
-      ctx.fillText(`POS ${Math.round(player.x)},${Math.round(player.y)}`, 12, 64);
-      ctx.fillText(`HP ${this.hearts}/10`, 12, 80);
-      ctx.fillText(`FRAGMENT ${this.fragmentFound}`, 12, 96);
+      ctx.fillStyle = "#ffce63";
+      ctx.font = "11px 'Cascadia Mono', Consolas, monospace";
+      ctx.fillText(`POS ${Math.round(player.x)},${Math.round(player.y)}`, 14, 60);
+      ctx.fillText(`HP ${this.hearts}/10`, 14, 74);
+      ctx.fillText(`FRAGMENT ${this.fragmentFound}`, 14, 88);
     }
   }
 
@@ -2575,7 +2589,7 @@ class LevelRuntime {
     const font = "'PingFang SC', 'Microsoft YaHei', sans-serif";
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(bx, by, width, height, 26); ctx.fill();
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(bx, by, width, height, 12); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = dark ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.8)"; ctx.lineWidth = 1; ctx.stroke();
     ctx.textAlign = "left";
@@ -2601,19 +2615,19 @@ class LevelRuntime {
       const feedback = this.intro.choiceFeedback;
       const feedbackForThis = feedback && feedback.index === i ? feedback : null;
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.18)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-      ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 20); ctx.fill(); ctx.restore();
+      ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 10); ctx.fill(); ctx.restore();
       if (feedbackForThis) {
-        ctx.strokeStyle = feedbackForThis.correct ? "#2fd6a4" : "#ff5f57";
+        ctx.strokeStyle = feedbackForThis.correct ? "#6fd98a" : "#ff6b57";
         ctx.lineWidth = 5;
       } else {
-        ctx.strokeStyle = this.intro.pressedIndex === i ? "#ffd166" : dark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.1)";
+        ctx.strokeStyle = this.intro.pressedIndex === i ? "#ffce63" : dark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.1)";
         ctx.lineWidth = 1.5;
       }
       ctx.stroke();
       ctx.fillStyle = textColor; ctx.font = `700 16px ${font}`; ctx.textAlign = "left";
       ctx.fillText(option, x + 16, y + 36);
       if (feedbackForThis) {
-        ctx.fillStyle = feedbackForThis.correct ? "#2fd6a4" : "#ff5f57";
+        ctx.fillStyle = feedbackForThis.correct ? "#6fd98a" : "#ff6b57";
         ctx.font = `800 20px ${font}`;
         ctx.fillText(feedbackForThis.correct ? "√" : "×", x + cardW - 38, y + 34);
       }
@@ -2628,7 +2642,7 @@ class LevelRuntime {
     const font = "'PingFang SC', 'Microsoft YaHei', sans-serif";
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.16)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6;
     ctx.fillStyle = dark ? "rgba(28,32,40,0.9)" : "rgba(255,255,255,0.82)";
-    ctx.beginPath(); ctx.roundRect(panelX, panelY, panelW, panelH, 22); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(panelX, panelY, panelW, panelH, 10); ctx.fill(); ctx.restore();
     ctx.strokeStyle = dark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)"; ctx.lineWidth = 1; ctx.stroke();
     ctx.textAlign = "left"; ctx.fillStyle = textColor; ctx.font = `600 14px ${font}`;
     ctx.fillText("把符号拖到空位", panelX + 26, panelY + 28);
@@ -2637,9 +2651,9 @@ class LevelRuntime {
     slots.forEach((slot, i) => {
       const x = startX + i * (slotW + 6);
       const filled = this.intro.formulaFilled[i];
-      ctx.fillStyle = filled ? (dark ? "rgba(47,214,195,0.22)" : "rgba(47,214,195,0.16)") : (dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)");
-      ctx.beginPath(); ctx.roundRect(x, slotY, slotW, slotH, 12); ctx.fill();
-      ctx.strokeStyle = slot === "__" && !filled ? "#ffd166" : dark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.12)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = filled ? (dark ? "rgba(56,224,207,0.22)" : "rgba(56,224,207,0.16)") : (dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.05)");
+      ctx.beginPath(); ctx.roundRect(x, slotY, slotW, slotH, 8); ctx.fill();
+      ctx.strokeStyle = slot === "__" && !filled ? "#ffce63" : dark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.12)"; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = textColor; ctx.font = `700 16px ${font}`; ctx.textAlign = "center";
       ctx.fillText(filled || slot, x + slotW / 2, slotY + 28);
     });
@@ -2653,7 +2667,7 @@ class LevelRuntime {
       ctx.globalAlpha = isDragging ? 0.35 : 1;
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.16)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
       ctx.fillStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)";
-      ctx.beginPath(); ctx.roundRect(x, optionY, cardW, optionH, 16); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.roundRect(x, optionY, cardW, optionH, 8); ctx.fill(); ctx.restore();
       ctx.strokeStyle = dark ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.1)"; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = textColor; ctx.font = `700 14px ${font}`; ctx.textAlign = "left";
       ctx.fillText(option, x + 12, optionY + 28);
@@ -2667,7 +2681,7 @@ class LevelRuntime {
     const option = step && step.options[drag.optionIndex];
     if (!option) return;
     ctx.save(); ctx.globalAlpha = 0.94; ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-    ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.roundRect(drag.x - 55, drag.y - 18, 110, 36, 16); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#ffce63"; ctx.beginPath(); ctx.roundRect(drag.x - 55, drag.y - 18, 110, 36, 8); ctx.fill(); ctx.restore();
     ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = "#1d1d1f"; ctx.font = "700 15px 'PingFang SC', 'Microsoft YaHei', sans-serif"; ctx.textAlign = "center";
     ctx.fillText(option, drag.x, drag.y + 5);
@@ -2679,7 +2693,7 @@ class LevelRuntime {
     const pulse = 1 + Math.sin(feedback.t * 10) * 0.05;
     ctx.save(); ctx.translate(this.width / 2, 330); ctx.scale(pulse, pulse); ctx.globalAlpha = t;
     ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-    ctx.fillStyle = "#ff5f57"; ctx.beginPath(); ctx.roundRect(-110, -28, 220, 56, 28); ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#ff6b57"; ctx.beginPath(); ctx.roundRect(-110, -28, 220, 56, 12); ctx.fill(); ctx.restore();
     ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.font = "800 22px 'PingFang SC', 'Microsoft YaHei', sans-serif"; ctx.textAlign = "center";
     ctx.fillText("再想想看", this.width / 2, 340);
@@ -2710,68 +2724,109 @@ class AmbientBackground {
     this.width = canvas.width;
     this.height = canvas.height;
     this.particles = [];
+    this.ticks = [];
+    this.time = 0;
     this.init();
   }
 
   init() {
-    const colors = ["#ff6b57", "#2fd6c3", "#ffd166", "#7bd88f", "#8fd3ff"];
+    // 数据尘埃：低饱和、仪器感
     this.particles = [];
-    for (let i = 0; i < 42; i += 1) {
+    for (let i = 0; i < 36; i += 1) {
       this.particles.push({
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vx: (Math.random() - 0.5) * 26,
-        vy: (Math.random() - 0.2) * 42,
-        size: 3 + Math.random() * 7,
-        color: colors[i % colors.length],
-        type: i % 3 === 0 ? "box" : "dot"
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 18,
+        size: 1 + Math.random() * 2.2,
+        hue: i % 4 === 0 ? "rgba(121,214,255," : i % 4 === 1 ? "rgba(56,224,207," : "rgba(214,228,245,",
+        alpha: 0.18 + Math.random() * 0.35
+      });
+    }
+    // 数据刻度线（短横线，模拟终端扫描）
+    this.ticks = [];
+    for (let i = 0; i < 8; i += 1) {
+      this.ticks.push({
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        vx: 8 + Math.random() * 16,
+        len: 6 + Math.random() * 12,
+        alpha: 0.1 + Math.random() * 0.16
       });
     }
   }
 
   update(dt) {
     const frame = Math.min(dt, 1 / 30);
+    this.time += frame;
     for (const particle of this.particles) {
       particle.x += particle.vx * frame;
-      particle.y += particle.vy * frame + 18 * frame;
-      if (particle.y > this.height + 20) {
-        particle.y = -20;
+      particle.y += particle.vy * frame;
+      if (particle.y < -20) {
+        particle.y = this.height + 20;
         particle.x = Math.random() * this.width;
       }
       if (particle.x < -20) particle.x = this.width + 20;
       if (particle.x > this.width + 20) particle.x = -20;
+    }
+    for (const tick of this.ticks) {
+      tick.x += tick.vx * frame;
+      if (tick.x > this.width + 30) tick.x = -30;
     }
   }
 
   render() {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
-    const gradient = ctx.createLinearGradient(0, 0, 0, this.height);
-    gradient.addColorStop(0, "rgba(14,20,28,0.92)");
-    gradient.addColorStop(0.5, "rgba(26,36,46,0.88)");
-    gradient.addColorStop(1, "rgba(31,45,52,0.9)");
+
+    // 深空石墨底 + 边缘暗角
+    const gradient = ctx.createRadialGradient(
+      this.width * 0.5, this.height * 0.42, 40,
+      this.width * 0.5, this.height * 0.5, Math.max(this.width, this.height) * 0.75
+    );
+    gradient.addColorStop(0, "rgba(18,24,38,0.96)");
+    gradient.addColorStop(0.62, "rgba(11,15,24,0.96)");
+    gradient.addColorStop(1, "rgba(6,8,13,0.98)");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    ctx.fillStyle = "rgba(255,255,255,0.03)";
-    for (let x = 0; x < this.width; x += 40) {
-      ctx.fillRect(x, 0, 1, this.height);
+    // 仪器网格（极细）
+    ctx.strokeStyle = "rgba(152,183,214,0.045)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= this.width; x += 44) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, this.height);
     }
-    for (let y = 0; y < this.height; y += 40) {
-      ctx.fillRect(0, y, this.width, 1);
+    for (let y = 0; y <= this.height; y += 44) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(this.width, y + 0.5);
+    }
+    ctx.stroke();
+
+    // 微弱十字基准线（终端标定感）
+    ctx.strokeStyle = "rgba(56,224,207,0.05)";
+    ctx.beginPath();
+    ctx.moveTo(this.width * 0.5, 0);
+    ctx.lineTo(this.width * 0.5, this.height);
+    ctx.moveTo(0, this.height * 0.5);
+    ctx.lineTo(this.width, this.height * 0.5);
+    ctx.stroke();
+
+    // 数据刻度线
+    for (const tick of this.ticks) {
+      ctx.strokeStyle = `rgba(121,214,255,${tick.alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(tick.x, tick.y);
+      ctx.lineTo(tick.x + tick.len, tick.y);
+      ctx.stroke();
     }
 
+    // 数据尘埃（缓慢上升，避免彩色斑点雨）
     for (const particle of this.particles) {
-      ctx.globalAlpha = 0.28;
-      ctx.fillStyle = particle.color;
-      if (particle.type === "box") {
-        ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
-      } else {
-        ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const twinkle = 0.6 + 0.4 * Math.sin(this.time * (1 + (particle.x % 7) * 0.3) + particle.y);
+      ctx.fillStyle = `${particle.hue}${(particle.alpha * twinkle).toFixed(3)})`;
+      ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
     }
-    ctx.globalAlpha = 1;
   }
 }

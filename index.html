@@ -16,33 +16,55 @@
     </div>
 
     <section id="screen-title" class="screen is-active" data-screen="title">
+      <div class="title-bg" aria-hidden="true">
+        <div class="title-bg-img"></div>
+        <div class="title-bg-veil"></div>
+      </div>
       <div class="title-shell">
         <p class="eyebrow">法则修复局 · 特勤终端</p>
         <h1 class="title-name">物律远征</h1>
         <p class="title-sub">进入维度碎片，稳定失衡的法则核心</p>
+        <ul class="title-sellpoints">
+          <li class="sell-item">
+            <span class="sell-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+            <span>把物理定律变成真正可玩的关卡</span>
+          </li>
+          <li class="sell-item">
+            <span class="sell-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.3 3.8 5.4 3.8 9S14.4 18.7 12 21c-2.4-2.3-3.8-5.4-3.8-9S9.6 5.3 12 3z"/></svg></span>
+            <span>穿越地球、月球、火星与崩坏的维度裂隙</span>
+          </li>
+          <li class="sell-item">
+            <span class="sell-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <span>第一章现已可玩 · 完整版持续更新</span>
+          </li>
+        </ul>
         <div class="title-actions">
-          <button class="btn btn-primary" id="btn-start" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            开始冒险
+          <button class="btn btn-primary btn-start-xl" id="btn-start" type="button">
+            <span class="btn-icon btn-icon-solid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="btn-label">开始冒险</span>
           </button>
-          <button class="btn btn-ghost" id="btn-howto" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-            游戏说明
+          <button class="btn btn-ghost btn-title-ghost" id="btn-howto" type="button">
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+            <span class="btn-label">游戏说明</span>
           </button>
-          <button class="btn btn-ghost" id="btn-shop" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            纪念品商店
-          </button>
-          <button class="btn btn-ghost" id="btn-characters" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            角色管理
-          </button>
-          <button class="btn btn-ghost" id="btn-account" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
-            账号管理
-          </button>
-          <button class="btn btn-ghost" id="btn-resume-save" type="button" hidden>继续暂存进度</button>
-          <button class="btn btn-ghost btn-clear-save" id="btn-clear-save" type="button">清空记录</button>
+          <div class="title-tool-row">
+            <button class="btn btn-tool" id="btn-shop" type="button">
+              <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+              <span class="btn-label">纪念品商店</span>
+            </button>
+            <button class="btn btn-tool" id="btn-characters" type="button">
+              <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="btn-label">角色管理</span>
+            </button>
+            <button class="btn btn-tool" id="btn-account" type="button">
+              <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
+              <span class="btn-label">账号管理</span>
+            </button>
+          </div>
+          <div class="title-aux-row">
+            <button class="btn btn-ghost btn-mini" id="btn-resume-save" type="button" hidden>继续暂存进度</button>
+            <button class="btn btn-ghost btn-mini" id="btn-clear-save" type="button">清空记录</button>
+          </div>
         </div>
         <p class="title-version">物律远征 · 第一章可玩</p>
       </div>
@@ -102,7 +124,7 @@
           <span id="hudChapterName">章节</span>
         </div>
         <div class="topbar-right">
-          <button class="mini-btn" id="btn-pause" type="button">
+          <button class="mini-btn" id="btn-pause" type="button" aria-label="暂停">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
           </button>
         </div>
@@ -114,7 +136,7 @@
         </div>
         <div class="hotbar" id="hotbar" aria-label="物品栏"></div>
       </div>
-      <div class="game-status" id="gameStatus">正在进入维度碎片</div>
+      <div class="game-status" id="gameStatus" role="status" aria-live="polite">正在进入维度碎片</div>
     </section>
 
     <section id="screen-howto" class="screen" data-screen="howto">
@@ -457,7 +479,7 @@
         </div>
       </div>
     </div>
-    <div id="toast" class="toast" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
   <script src="js/data.js"></script>
