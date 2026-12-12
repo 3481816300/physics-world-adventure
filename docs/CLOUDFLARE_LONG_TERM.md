@@ -1,83 +1,78 @@
-# 长期部署状态
+# Cloudflare Pages 长期部署
 
-当前已切换为 GitHub Pages + Cloudflare DNS，不再依赖本机：
+《物律远征》的生产前端已迁移到 Cloudflare Pages，不再依赖本机服务器或 Cloudflare Tunnel。
 
-- 公网地址：https://wulvyuanzheng.dpdns.org/
-- GitHub Pages：https://3481816300.github.io/physics-world-adventure/
-- Cloudflare DNS：CNAME `wulvyuanzheng` → `3481816300.github.io`
+## 生产结构
 
-本地 Cloudflare Tunnel 配置已保留在 `.cloudflare-tunnel/wulv.yml`，但不再是站点访问路径。
+- 主域名：<https://wulvyuanzheng.dpdns.org/>
+- Pages 默认域名：<https://wulvyuanzheng.pages.dev/>
+- Cloudflare Pages 项目：`wulvyuanzheng`
+- GitHub 仓库：`3481816300/physics-world-adventure`
+- 默认分支：`main`
+- 前端：原生 HTML / CSS / JavaScript
+- 云端数据：Supabase
+- DNS：`CNAME wulvyuanzheng.dpdns.org → wulvyuanzheng.pages.dev`，代理开启，TTL Auto
 
-当前版本已推送到 GitHub `main`，GitHub Actions 已成功构建 Pages。
+## 构建与部署
 
-- GitHub Pages：https://3481816300.github.io/physics-world-adventure/
-- GitHub Pages 自定义域名：`wulvyuanzheng.dpdns.org` 已设置
-- 仓库内已包含 `CNAME`，构建产物也会带上 `CNAME`
-
-## Cloudflare DNS
-
-还需要在 Cloudflare 里把 `wulvyuanzheng.dpdns.org` 指向 GitHub Pages：
-
-- 类型：CNAME
-- 名称：`wulvyuanzheng`
-- 目标：`3481816300.github.io`
-- 代理状态：建议先选 DNS only
-
-这条 CNAME 已通过 Cloudflare API 创建。
-
-## 一键启动
+构建命令：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-long-term.ps1
+node deploy-static.js
 ```
 
-脚本会检查并启动：
-
-1. 本地 Node 服务 `node server.js`
-2. `cloudflared tunnel run 47d7ad0d-753b-4d45-9d1f-60a3b314f3e6`
-
-## 开机自动启动
-
-在项目目录运行一次：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-long-term.ps1 -RegisterTask
-```
-
-会优先注册计划任务 `PhysicsAdventureLongTerm`；如果没有管理员权限，会自动改写到当前用户 Startup 文件夹。Windows 登录后都会自动恢复本地服务和 Cloudflare Tunnel。
-
-## 停止
-
-```powershell
-Stop-Process -Name node -Force
-Stop-Process -Name cloudflared -Force
-```
-
-或删除计划任务：
-
-```powershell
-Unregister-ScheduledTask -TaskName PhysicsAdventureLongTerm -Confirm:$false
-```
-
-如果使用的是 Startup 快捷方式，删除：
+输出目录：
 
 ```text
-%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\PhysicsAdventureLongTerm.lnk
+dist/
 ```
 
-## 重要限制
+GitHub Actions 工作流：
 
-Cloudflare Tunnel 是把本机服务暴露到公网，不是真正的云服务器。它仍然依赖：
+```text
+.github/workflows/cloudflare-pages.yml
+```
 
-- 这台电脑开机
-- 电脑联网
-- 本地 `server.js` 和 `cloudflared` 没有退出
-- Windows 没有休眠
+每次推送到 `main` 后，工作流会：
 
-要做到电脑关机后仍可访问，需要：
+1. 安装 Node.js 22.19。
+2. 执行 `node deploy-static.js`。
+3. 使用 Wrangler 将 `dist/` 发布到 Cloudflare Pages。
 
-1. 把前端推到 GitHub Pages。
-2. 账号和存档继续使用 Supabase。
-3. 用 Cloudflare DNS 把 `wulvyuanzheng.dpdns.org` 解析到 GitHub Pages。
+Cloudflare Pages 的 CI Token 和账户 ID 保存在 GitHub Actions Secrets：
 
-前端和 Supabase 已经接通，项目也带有 `.github/workflows/pages.yml`。真正长期部署只需要把当前代码推送到 GitHub，再在 Cloudflare 配置 CNAME。
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+不要将这些值写入仓库、文档或前端代码。
+
+## 本地开发
+
+生产部署不需要本机服务器。仅本地开发时运行：
+
+```powershell
+node server.js
+```
+
+打开 <http://127.0.0.1:8000/>。
+
+不要再为生产访问启动 `cloudflared` 或本地 Python HTTP Server。
+
+## 回滚到 GitHub Pages
+
+GitHub Pages 工作流和 `CNAME` 暂时保留，作为回滚路径。
+
+1. 在 Cloudflare DNS 将 `wulvyuanzheng` 的 CNAME 改为 `3481816300.github.io`。
+2. 保持代理开启，TTL Auto。
+3. 确认 `.github/workflows/pages.yml` 最近一次运行成功。
+4. 等待 DNS 与证书恢复后访问主域名验证。
+
+不要删除 GitHub Pages 工作流，直到 Cloudflare Pages 长期稳定并另行确认。
+
+## 验证清单
+
+- 首页、CSS、JS、角色、Boss 和标题图均返回 200。
+- 第一章 9 关自动试玩通过。
+- 暂停菜单按钮可见，暂存返回和继续进度可用。
+- Supabase 访客反馈入口、无效登录、无效存档令牌和所有者权限拒绝均返回预期结果。
+- 所有者账号管理、反馈管理、数据中心可正常读取。
