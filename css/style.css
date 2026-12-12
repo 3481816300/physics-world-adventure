@@ -1926,6 +1926,12 @@ select.text-input {
   gap: var(--sp-2);
 }
 
+.overlay.is-open .pause-actions,
+.overlay.is-active .pause-actions {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 .pause-actions .btn {
   justify-content: flex-start;
 }
